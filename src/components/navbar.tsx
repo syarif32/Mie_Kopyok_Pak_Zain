@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Home, Utensils, BookOpen, Image as ImageIcon, Phone } from "lucide-react";
+import { Home, Utensils, BookOpen, Image as ImageIcon, Phone, Gift } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
 
 const links = [
@@ -13,6 +12,7 @@ const links = [
   { label: "Menu", href: "/menu", icon: Utensils },
   { label: "Cerita", href: "/story", icon: BookOpen }, 
   { label: "Pemesanan", href: "/gallery", icon: ImageIcon },
+  { label: "Promo", href: "/promo", icon: Gift },
   { label: "Kontak", href: "/contact", icon: Phone },
 ];
 
@@ -53,13 +53,14 @@ export function Navbar() {
             </span>
           </Link>
 
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-5 2xl:gap-8">
             {links.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isActive ? "page" : undefined}
                   className={`relative text-sm tracking-widest transition-colors uppercase py-2 ${
                     isActive ? "text-white font-medium" : "text-white/70 font-light hover:text-white"
                   }`}
@@ -78,11 +79,9 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-4">
-            <Button className="border border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:bg-white hover:border-white hover:text-[var(--color-dark)] rounded-full px-8 py-5 tracking-widest text-xs font-bold uppercase transition-all shadow-lg">
-              <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
-                Pesan Sekarang
-              </a>
-            </Button>
+            <a href="https://wa.me/6289524570682?text=Halo%2C%20saya%20ingin%20pesan%20Mie%20Kopyok." target="_blank" rel="noopener noreferrer" className="visible-focus inline-flex shrink-0 items-center justify-center rounded-full border border-primary bg-primary px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-all hover:border-white hover:bg-white hover:text-dark 2xl:px-8">
+              Pesan Sekarang
+            </a>
           </div>
         </nav>
       </motion.header>
@@ -119,7 +118,7 @@ export function Navbar() {
           3. MOBILE BOTTOM NAV (Animasi Tab Bar)
           ========================================= */}
       <div className="xl:hidden fixed bottom-0 inset-x-0 z-50 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 px-3 sm:px-4 pointer-events-none">
-        <nav className="pointer-events-auto mx-auto grid grid-cols-5 gap-1 w-full max-w-md items-center rounded-3xl border border-white/10 bg-[var(--color-dark)]/95 p-1.5 sm:p-2 backdrop-blur-xl shadow-[0_4px_14px_rgba(0,0,0,0.12)] relative">
+        <nav className="pointer-events-auto mx-auto grid grid-cols-6 gap-0.5 w-full max-w-lg items-center rounded-3xl border border-white/10 bg-[var(--color-dark)]/95 p-1.5 sm:p-2 backdrop-blur-xl shadow-[0_4px_14px_rgba(0,0,0,0.12)] relative">
           {links.map((link) => {
             const isActive = pathname === link.href;
             const Icon = link.icon;
@@ -132,6 +131,7 @@ export function Navbar() {
                   isActive ? "text-[var(--color-dark)]" : "text-white/60 hover:text-white"
                 }`}
                 aria-label={link.label}
+                aria-current={isActive ? "page" : undefined}
               >
                 {/* Indikator Latar Belakang Geser (Magic Pill) */}
                 {isActive && (

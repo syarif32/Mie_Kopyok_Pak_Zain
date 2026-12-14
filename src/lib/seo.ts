@@ -23,6 +23,10 @@ export const seoPages = {
     title: "Galeri dan Pilihan Menu Katering",
     description: "Jelajahi galeri dan pilihan menu katering Mie Kopyok Pak Zain. Temukan inspirasi hidangan untuk acara Anda dan hubungi kami untuk pemesanan.",
   },
+  "/promo": {
+    title: "Promo Minuman Gratis dan Feedback Pelanggan",
+    description: "Bagikan pengalaman menikmati Mie Kopyok Pak Zain dan klaim satu minuman gratis. Isi feedback jujur melalui formulir promo pelanggan.",
+  },
   "/contact": {
     title: "Lokasi di Gayamsari Semarang, Jam Buka dan Kontak",
     description: "Kunjungi Mie Kopyok Pak Zain di Jl. Badak V No.31, Gayamsari, Semarang. Buka setiap hari 10.00-16.00 WIB. Hubungi kami untuk pesanan dan katering.",
