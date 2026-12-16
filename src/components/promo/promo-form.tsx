@@ -7,6 +7,7 @@ import { drinks, specialRewards, rewardLabel, MAX_FEEDBACK_LENGTH, type Reward, 
 import { StarRating } from "./star-rating";
 import { PhotoUpload } from "./photo-upload";
 import { PromoSuccess } from "./promo-success";
+import { PromoSubmitLoading } from "./promo-submit-loading";
 
 const fieldClass = "visible-focus w-full rounded-xl border border-dark/15 bg-cream px-4 py-3 text-sm text-dark placeholder:text-gray focus:border-primary-dark";
 
@@ -112,6 +113,7 @@ export function PromoForm({ email, loyalty }: { email: string; loyalty: Loyalty 
           <label>Website<input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" /></label>
         </div>
         {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {busy && <PromoSubmitLoading />}
         <Button type="submit" size="lg" disabled={busy} className="w-full">
           {busy ? <><LoaderCircle size={18} className="animate-spin" /> Mengirim feedback...</> : "Klaim " + rewardLabel(drink) + " gratis"}
         </Button>
