@@ -1,6 +1,5 @@
+import { AccountShell } from "@/components/account/account-shell";
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
 import { auth, signIn, signOut } from "@/auth";
 import { isCashierEmail } from "@/lib/cashier-auth";
 import { voucherCodePattern } from "@/lib/cashier";
@@ -21,22 +20,10 @@ export default async function CashierPage({ searchParams }: { searchParams: Prom
   const session = await auth();
   const email = session?.user?.email;
   return (
-    <main className="min-h-screen bg-cream text-dark">
-      <header className="bg-dark text-white">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-5 py-5">
-          <Link href="/kasir" className="visible-focus flex items-center gap-2">
-            <Image src="/favicon.svg" alt="" width={38} height={38} className="rounded-full bg-cream"/>
-            <span className="font-semibold">Kasir Mie Kopyok</span>
-          </Link>
-          {email && (
-            <form action={async () => { "use server"; await signOut({ redirectTo: returnTo }); }}>
+    <AccountShell area="kasir" title="Penukaran voucher" description="Periksa voucher pelanggan, pastikan hadiahnya, lalu konfirmasi penukaran." email={email} actions={<form action={async () => { "use server"; await signOut({ redirectTo: returnTo }); }}>
               <button className="visible-focus rounded-full border border-white/30 px-4 py-2 text-xs" type="submit">Ganti akun</button>
-            </form>
-          )}
-        </div>
-      </header>
-      <section className="mx-auto max-w-xl px-4 py-8">
-        {!email ? (
+            </form>}>
+      {!email ? (
           <div className="space-y-5 rounded-nk bg-white p-6 text-center shadow-nk-card">
             <h1 className="text-2xl font-semibold">Masuk sebagai kasir</h1>
             <p className="text-gray">Gunakan akun Google ibu yang sudah didaftarkan.</p>
@@ -53,7 +40,6 @@ export default async function CashierPage({ searchParams }: { searchParams: Prom
             </form>
           </div>
         ) : <CashierVoucherPanel key={code} initialCode={code}/>}
-      </section>
-    </main>
+    </AccountShell>
   );
 }

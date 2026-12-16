@@ -12,34 +12,48 @@ export function isDrink(value: unknown): value is Drink {
   return drinks.some((drink) => drink.value === value);
 }
 
-export type Reward = Drink | "mie_kopyok";
+export const specialRewards = [
+  { value: "es_jeruk_spesial", label: "Es Jeruk Spesial", description: "Hadiah kelipatan 5" },
+  { value: "mie_kopyok", label: "Mie Kopyok", description: "Hadiah kelipatan 10" },
+] as const;
+
+export type SpecialReward = (typeof specialRewards)[number]["value"];
+export type Reward = Drink | SpecialReward;
 export function isReward(value: unknown): value is Reward {
-  return isDrink(value) || value === "mie_kopyok";
+  return isDrink(value) || specialRewards.some(item => item.value === value);
 }
 export function rewardLabel(value: Reward): string {
-  return value === "mie_kopyok" ? "Mie Kopyok" : value === "es_teh" ? "Es Teh" : "Teh Panas";
+  return ({ es_teh: "Es Teh", teh_panas: "Teh Panas", es_jeruk_spesial: "Es Jeruk Spesial", mie_kopyok: "Mie Kopyok" } as const)[value];
 }
 
 export type Loyalty = {
+  version: 2;
   campaign: string;
-  target: number;
-  redeemedDrinks: number;
-  mealVouchersIssued: number;
-  availableMeals: number;
-  progress: number;
+  redeemedVouchers: number;
+  expiredVouchers: number;
+  completedVouchers: number;
+  availableStep: number;
+  specialReward: SpecialReward | null;
 };
 
 export function parseLoyalty(value: unknown): Loyalty {
   if (!value || typeof value !== "object") throw Error("Invalid loyalty");
   const d = value as Record<string, unknown>;
-  const keys = ["target", "redeemedDrinks", "mealVouchersIssued", "availableMeals", "progress"] as const;
-  if (typeof d.campaign !== "string" || !/^[A-Z0-9_-]{1,40}$/.test(d.campaign) ||
-      keys.some(k => typeof d[k] !== "number" || !Number.isSafeInteger(d[k]) || Number(d[k]) < 0)) throw Error("Invalid loyalty");
-  const target = Number(d.target), redeemedDrinks = Number(d.redeemedDrinks), mealVouchersIssued = Number(d.mealVouchersIssued);
-  const availableMeals = Number(d.availableMeals), progress = Number(d.progress);
-  if (target !== 9 || availableMeals !== Math.max(0, Math.floor(redeemedDrinks / target) - mealVouchersIssued) ||
-      progress !== (availableMeals > 0 ? target : redeemedDrinks % target)) throw Error("Invalid loyalty");
-  return { campaign: d.campaign, target, redeemedDrinks, mealVouchersIssued, availableMeals, progress };
+  if (d.version !== 2 || typeof d.campaign !== "string" || !/^[A-Z0-9_-]{1,40}$/.test(d.campaign) ||
+      typeof d.redeemedVouchers !== "number" || !Number.isSafeInteger(d.redeemedVouchers) || d.redeemedVouchers < 0 ||
+      typeof d.availableStep !== "number" || !Number.isSafeInteger(d.availableStep) || d.availableStep < 0 ||
+      d.availableStep % 5 !== 0) throw Error("Invalid loyalty");
+  // Backend v2 lama hanya mengirim jumlah voucher ditukar; tetap dapat dibaca saat rollout.
+  const legacy = d.expiredVouchers === undefined && d.completedVouchers === undefined;
+  const expiredVouchers = legacy ? 0 : d.expiredVouchers;
+  const completedVouchers = legacy ? d.redeemedVouchers : d.completedVouchers;
+  if (typeof expiredVouchers !== "number" || !Number.isSafeInteger(expiredVouchers) || expiredVouchers < 0 ||
+      typeof completedVouchers !== "number" || !Number.isSafeInteger(completedVouchers) ||
+      completedVouchers !== d.redeemedVouchers + expiredVouchers ||
+      d.availableStep > completedVouchers + 1) throw Error("Invalid loyalty progress");
+  const reward = d.availableStep === 0 ? null : d.availableStep % 10 === 0 ? "mie_kopyok" : "es_jeruk_spesial";
+  if (d.specialReward !== reward) throw Error("Invalid reward");
+  return { version: 2, campaign: d.campaign, redeemedVouchers: d.redeemedVouchers, expiredVouchers, completedVouchers, availableStep: d.availableStep, specialReward: reward };
 }
 
 export type PromoVoucher = {

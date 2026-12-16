@@ -1,4 +1,4 @@
-import { parseLoyalty, type Loyalty, type Reward } from "@/lib/promo";
+import { parseLoyalty, isReward, type Loyalty, type Reward } from "@/lib/promo";
 
 export const voucherStatuses = ["PENDING", "REDEEMED", "REJECTED", "EXPIRED"] as const;
 export type VoucherStatus = (typeof voucherStatuses)[number];
@@ -15,6 +15,9 @@ export type DashboardHistoryItem = {
   status: VoucherStatus;
   redeemedAt: string | null;
   rejectionReason: string | null;
+  rejectedAt: string | null;
+  attemptNumber: number;
+  canRetry: boolean;
 };
 
 export type DashboardData = {
@@ -83,15 +86,19 @@ export function parseDashboardData(value: unknown): DashboardData {
       !/^[A-Z0-9_-]{1,40}$/.test(campaign) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(subEmail) ||
       !/^MKZ-[A-F0-9]{12}$/.test(code) ||
-      (drink !== "es_teh" && drink !== "teh_panas" && drink !== "mie_kopyok") ||
+      !isReward(drink) ||
       typeof rating !== "number" ||
       !Number.isInteger(rating) || rating < 1 || rating > 5 ||
       typeof status !== "string" ||
       !voucherStatuses.includes(status as VoucherStatus)
     ) throw Error("Invalid voucher");
 
+    const attemptNumber = item.attemptNumber == null ? 1 : count(item.attemptNumber);
+    const canRetry = item.canRetry == null ? false : item.canRetry;
+    if (attemptNumber < 1 || typeof canRetry !== "boolean" || (canRetry && status !== "REJECTED")) throw Error("Invalid attempt");
     return {
-      campaign, subEmail, code, drink, rating,
+      campaign, subEmail, code, drink, rating, attemptNumber, canRetry,
+      rejectedAt: status === "REJECTED" && item.rejectedAt != null ? date(item.rejectedAt) : null,
       feedback: string(item.feedback, 1001),
       createdAt: date(item.createdAt),
       expiresAt: date(item.expiresAt),

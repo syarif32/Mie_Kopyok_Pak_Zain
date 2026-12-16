@@ -6,8 +6,8 @@ import { adminStatuses, parseAdminData, type AdminFilter, type AdminResponse, ty
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-function respond(body: AdminResponse|RejectResponse, status=200) {
-  return NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store",Vary:"Cookie"}});
+function respond(body: AdminResponse|RejectResponse, status=200, upstreamMs?:number) {
+  return NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store",Vary:"Cookie", ...(upstreamMs===undefined?{}:{"Server-Timing":"apps_script;dur="+upstreamMs})}});
 }
 
 async function handle(request:Request, reject:boolean) {
@@ -37,6 +37,7 @@ async function handle(request:Request, reject:boolean) {
 
     const endpoint=process.env.PROMO_APPS_SCRIPT_URL?.trim(), secret=process.env.PROMO_API_SECRET?.trim();
     if(!endpoint||!secret||!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) throw Error("Config");
+    const started=performance.now();
     const upstream=await fetch(endpoint,{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({...payload,secret,actorEmail}),
@@ -44,6 +45,7 @@ async function handle(request:Request, reject:boolean) {
     });
     if(!upstream.ok)throw Error("Upstream");
     const result=await upstream.json();
+    const upstreamMs=Math.round(performance.now()-started);
     if(result?.ok!==true){
       const known:Record<string,{status:number;error:string}>={
         FORBIDDEN:{status:403,error:"Akun admin belum terdaftar di Apps Script."},
@@ -58,9 +60,9 @@ async function handle(request:Request, reject:boolean) {
     }
     if(reject){
       if(result.code!==payload.code||result.status!=="REJECTED")throw Error("Invalid rejection");
-      return respond({ok:true,code:result.code,status:"REJECTED"});
+      return respond({ok:true,code:result.code,status:"REJECTED"},200,upstreamMs);
     }
-    return respond({ok:true,data:parseAdminData(result.data)});
+    return respond({ok:true,data:parseAdminData(result.data)},200,upstreamMs);
   }catch{
     return respond({ok:false,error:reject?"Status penolakan belum dapat dipastikan. Muat ulang dan periksa voucher.":"Data moderasi belum dapat dimuat. Coba lagi."},503);
   }

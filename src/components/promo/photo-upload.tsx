@@ -30,7 +30,7 @@ export function PhotoUpload({ file, onChange }: { file: File | null; onChange: (
 
   return (
     <div className="rounded-xl focus-within:ring-2 focus-within:ring-primary-dark focus-within:ring-offset-2">
-      <label htmlFor="promo-photo" className="mb-2 block text-sm font-medium">Foto pengalaman <span className="font-normal text-gray">(opsional)</span></label>
+      <label htmlFor="promo-photo" className="mb-2 block text-sm font-medium">Screenshot Ulasan </label>
       {file && preview ? (
         <div className="relative flex items-center gap-3 rounded-nk-sm border border-dark/10 bg-cream p-3">
           {/* File preview is local only, never a remote user-controlled URL. */}
@@ -42,7 +42,7 @@ export function PhotoUpload({ file, onChange }: { file: File | null; onChange: (
       ) : (
         <label htmlFor="promo-photo" className="flex cursor-pointer flex-col items-center gap-2 rounded-nk-sm border border-dashed border-primary/60 bg-cream p-5 text-center hover:bg-primary/5">
           <ImagePlus size={26} className="text-primary-dark" />
-          <span className="text-sm font-medium">Pilih foto makanan atau kunjungan</span>
+          <span className="text-sm font-medium">Pilih foto screenshot ulasan</span>
           <span className="text-xs text-gray">JPG, PNG, WebP · Maks. 2 MB</span>
         </label>
       )}

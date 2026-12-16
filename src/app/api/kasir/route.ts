@@ -5,8 +5,8 @@ import { parseCashierVoucher, voucherCodePattern, type CashierResponse } from "@
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-function respond(body: CashierResponse, status = 200) {
-  return NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+function respond(body: CashierResponse, status = 200, upstreamMs?: number) {
+  return NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store", ...(upstreamMs===undefined?{}:{"Server-Timing":"apps_script;dur="+upstreamMs}) } });
 }
 
 async function handle(request: Request, redeem: boolean) {
@@ -36,6 +36,7 @@ async function handle(request: Request, redeem: boolean) {
     if (!endpoint || !secret || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
       throw Error("Configuration");
     }
+    const started = performance.now();
     const upstream = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -60,7 +61,7 @@ async function handle(request: Request, redeem: boolean) {
     }
     const voucher = parseCashierVoucher(result.voucher);
     if (voucher.code !== code || (redeem && voucher.status !== "REDEEMED")) throw Error("Invalid response");
-    return respond({ok:true,voucher});
+    return respond({ok:true,voucher},200,Math.round(performance.now()-started));
   } catch {
     return respond({ok:false,error:"Status voucher belum dapat dipastikan. Periksa ulang sebelum memberi hadiah."},503);
   }

@@ -42,7 +42,7 @@ export function Navbar() {
           className={`flex w-full max-w-7xl items-center justify-between rounded-full border px-8 py-4 transition-all duration-500 ${
             scrolled
               ? "border-white/10 bg-[var(--color-dark)]/95 backdrop-blur-xl shadow-2xl" 
-              : "border-white/20 bg-black/20 backdrop-blur-md"
+              : "border-white/15 bg-dark/80 backdrop-blur-md"
           }`}
         >
           <Link href="/" aria-label="Mie Kopyok Pak Zain — Beranda" className="visible-focus flex items-center gap-2">
@@ -61,12 +61,14 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative text-sm tracking-widest transition-colors uppercase py-2 ${
+                  className={`visible-focus relative inline-flex items-center gap-2 text-sm tracking-widest transition-colors uppercase py-2 ${link.href === "/promo" ? "promo-nav-pill " : ""}${
                     isActive ? "text-white font-medium" : "text-white/70 font-light hover:text-white"
                   }`}
                 >
+                  {link.href === "/promo" && <Gift aria-hidden="true" size={18} className={`promo-nav-icon${isActive ? " promo-nav-icon-active" : ""}`} />}
                   {link.label}
-                  {isActive && (
+                  {link.href === "/promo" && <span aria-hidden="true" className="promo-nav-spark" />}
+                  {isActive && link.href !== "/promo" && (
                     <motion.span
                       layoutId="active-desktop-indicator"
                       className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-[var(--color-primary)]"
@@ -127,14 +129,14 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`visible-focus relative flex min-w-0 w-full flex-col items-center justify-center min-h-14 px-1 py-2 rounded-2xl z-10 transition-colors duration-300 ${
+                className={`visible-focus relative flex min-w-0 w-full flex-col items-center justify-center min-h-14 px-1 py-2 rounded-2xl z-10 transition-colors duration-300 ${link.href === "/promo" ? "promo-nav-mobile " : ""}${
                   isActive ? "text-[var(--color-dark)]" : "text-white/60 hover:text-white"
                 }`}
                 aria-label={link.label}
                 aria-current={isActive ? "page" : undefined}
               >
                 {/* Indikator Latar Belakang Geser (Magic Pill) */}
-                {isActive && (
+                {isActive && link.href !== "/promo" && (
                   <motion.div
                     layoutId="active-mobile-indicator"
                     className="absolute inset-0 rounded-2xl bg-[var(--color-primary)]"
@@ -143,9 +145,10 @@ export function Navbar() {
                 )}
                 
                 {/* Ikon & Label */}
+                {link.href === "/promo" && <span aria-hidden="true" className="promo-nav-spark absolute right-2 top-2" />}
                 <span className="relative z-20 flex w-full min-w-0 flex-col items-center gap-1">
-                  <Icon size={isActive ? 20 : 22} strokeWidth={isActive ? 2.5 : 1.5} className="transition-all duration-300" />
-                  <span className={`w-full text-center text-[9px] sm:text-[10px] leading-tight tracking-normal [overflow-wrap:anywhere] font-medium transition-all duration-300 ${isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 absolute bottom-0"}`}>
+                  <Icon aria-hidden="true" size={isActive ? 20 : 22} strokeWidth={isActive ? 2.5 : 1.5} className={link.href === "/promo" ? `promo-nav-icon${isActive ? " promo-nav-icon-active" : ""}` : "transition-all duration-300"} />
+                  <span className={`w-full text-center text-[9px] sm:text-[10px] leading-tight tracking-normal [overflow-wrap:anywhere] font-medium transition-all duration-300 ${isActive || link.href === "/promo" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 absolute bottom-0"}`}>
                     {link.label}
                   </span>
                 </span>

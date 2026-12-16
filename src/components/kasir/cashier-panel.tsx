@@ -1,7 +1,9 @@
 "use client";
+import { AccountLoading } from "@/components/account/account-loading";
+
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import { ScanLine, CheckCircle2, AlertCircle, LoaderCircle, Coffee, CupSoda, Utensils, Search } from "lucide-react";
+import { ScanLine, CheckCircle2, AlertCircle, Coffee, CupSoda, Utensils, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { voucherCodePattern, type CashierResponse, type CashierVoucher } from "@/lib/cashier";
 import { rewardLabel } from "@/lib/promo";
@@ -56,13 +58,14 @@ export function CashierVoucherPanel({ initialCode }: { initialCode: string }) {
   return (
     <div className="space-y-5">
       {!current && (
-        <div className="rounded-nk bg-green p-7 text-center text-white shadow-nk-card">
-          <ScanLine size={66} className="mx-auto"/>
-          <h1 className="mt-4 text-3xl font-semibold">Scan voucher</h1>
-          <p className="mt-3 text-base">Buka kamera HP, arahkan ke QR pelanggan, lalu buka tautannya.</p>
+        <div className="relative overflow-hidden rounded-3xl bg-[#22251f] p-7 text-center text-white sm:p-10">
+          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-white/15 bg-white/5 text-[#f4bd84]"><ScanLine size={42}/></span>
+          <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4bd84]">Langkah 1 &middot; Periksa kode pelanggan</p>
+          <h2 className="mt-3 text-3xl font-semibold">Siap melayani?</h2>
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-white/70">Buka kamera HP, arahkan ke QR pelanggan, lalu buka tautannya.</p>
         </div>
       )}
-      {busy && <div role="status" className="flex items-center justify-center gap-2 rounded-nk-sm bg-white p-5"><LoaderCircle size={24} className="animate-spin"/> Memeriksa voucher...</div>}
+      {busy && <AccountLoading compact title={current ? "Menyimpan penukaran" : "Memeriksa voucher pelanggan"} />}
       {error && <div role="alert" className="flex gap-3 rounded-nk-sm border border-red-200 bg-red-50 p-5 text-red-800"><AlertCircle className="shrink-0"/><p>{error}</p></div>}
       {current && (
         <div className="space-y-5 rounded-nk border border-dark/10 bg-white p-6 text-center shadow-nk-card">
@@ -71,7 +74,7 @@ export function CashierVoucherPanel({ initialCode }: { initialCode: string }) {
           {current.status === "PENDING" || done ? (
             <>
               <div className="rounded-nk-sm bg-cream p-5">
-                {current.drink === "mie_kopyok" ? <Utensils size={48} className="mx-auto text-primary-dark"/> : current.drink === "es_teh" ? <CupSoda size={48} className="mx-auto text-primary-dark"/> : <Coffee size={48} className="mx-auto text-primary-dark"/>}
+                {current.drink === "mie_kopyok" ? <Utensils size={48} className="mx-auto text-primary-dark"/> : current.drink !== "teh_panas" ? <CupSoda size={48} className="mx-auto text-primary-dark"/> : <Coffee size={48} className="mx-auto text-primary-dark"/>}
                 <p className="mt-3 text-2xl font-semibold">1 {current.drink === "mie_kopyok" ? "porsi " : ""}{rewardLabel(current.drink)} gratis</p>
               </div>
               {current.status === "PENDING" ? (
@@ -88,13 +91,14 @@ export function CashierVoucherPanel({ initialCode }: { initialCode: string }) {
         </div>
       )}
       {!current && (
-        <details className="rounded-nk-sm border border-dark/10 bg-white p-4">
-          <summary className="cursor-pointer text-sm font-medium">Jika QR tidak terbaca: masukkan kode</summary>
+        <section className="rounded-3xl border border-[#e7e1d7] bg-white p-6">
+          <h2 className="text-lg font-semibold">Masukkan kode voucher</h2>
+          <p className="mt-2 text-sm leading-relaxed text-gray">Jika QR tidak terbaca, ketik kode yang ditunjukkan pelanggan.</p>
           <form className="mt-4 space-y-3" onSubmit={e=>{e.preventDefault(); if(!busy) void lookup(code);}}>
             <input aria-label="Kode voucher" value={code} onChange={e=>setCode(e.target.value)} placeholder="MKZ-XXXXXXXXXXXX" autoCapitalize="characters" className="visible-focus w-full rounded-xl border border-dark/15 px-4 py-3 text-lg uppercase" required/>
             <Button type="submit" size="lg" disabled={busy} className="w-full"><Search size={18}/> Periksa voucher</Button>
           </form>
-        </details>
+        </section>
       )}
     </div>
   );

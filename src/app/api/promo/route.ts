@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { MAX_FEEDBACK_LENGTH, MAX_PHOTO_BYTES, isDrink, isReward, type PromoVoucher } from "@/lib/promo";
+import { MAX_FEEDBACK_LENGTH, MAX_PHOTO_BYTES, isReward, type PromoVoucher } from "@/lib/promo";
 
 export const runtime = "nodejs";
 
@@ -69,13 +69,14 @@ export async function POST(request: Request) {
   const feedback = text(form, "feedback");
   const drink = text(form, "drink");
   const requestId = text(form, "requestId");
-  const expectMeal = text(form, "expectMeal") === "true";
+  const stepText = text(form, "expectedStep");
+  const expectedStep = Number(stepText);
 
   if (text(form, "website")) return fail("Pengajuan tidak valid.");
   if (!emailPattern.test(subEmail) || subEmail.length > 254) return fail("Email klaim tidak valid.");
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return fail("Rating harus antara 1 dan 5.");
   if (feedback.length < 5 || feedback.length > MAX_FEEDBACK_LENGTH) return fail("Feedback harus berisi 5–1000 karakter.");
-  if (!isDrink(drink) || text(form, "consent") !== "true" || !requestPattern.test(requestId)) return fail("Data pengajuan tidak lengkap.");
+  if (!isReward(drink) || !/^\d{1,12}$/.test(stepText) || !Number.isSafeInteger(expectedStep) || expectedStep % 5 !== 0 || text(form, "consent") !== "true" || !requestPattern.test(requestId)) return fail("Data pengajuan tidak lengkap.");
 
   let photo: { mime: string; base64: string } | null = null;
   const upload = form.get("photo");
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
     const upstream = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "claim", secret, email, subEmail, rating, feedback, drink, requestId, expectMeal, consent: true, photo }),
+      body: JSON.stringify({ action: "claim", secret, email, subEmail, rating, feedback, drink, requestId, loyaltyVersion: 2, expectedStep, consent: true, photo }),
       cache: "no-store",
       signal: AbortSignal.timeout(25000),
       redirect: "follow",
@@ -109,8 +110,8 @@ export async function POST(request: Request) {
     const known: Record<string, { error: string; status: number }> = {
       LOGIN_USED_AS_SUB: { error: "Email login ini sudah digunakan untuk voucher oleh akun lain pada periode promo ini.", status: 403 },
       LOYALTY_CHANGED: { error: "Status hadiah berubah. Muat ulang halaman untuk melihat hadiah terbaru.", status: 409 },
-      DUPLICATE: { error: "Email klaim sudah digunakan untuk periode promo ini.", status: 409 },
-      REQUEST_CONFLICT: { error: "Pengajuan berubah. Muat ulang halaman dan periksa dashboard.", status: 409 },
+      DUPLICATE: { error: "Email klaim sudah memiliki voucher pada periode ini atau terhubung ke akun Google lain. Pengajuan yang ditolak hanya bisa diulang dari akun Google pengaju semula.", status: 409 },
+      REQUEST_CONFLICT: { error: "Pengajuan ini sudah tercatat. Muat ulang halaman untuk membuat pengajuan baru atau periksa dashboard.", status: 409 },
       INVALID: { error: "Data pengajuan tidak valid. Periksa kembali formulir.", status: 400 },
       CLOSED: { error: "Promo sedang tidak aktif.", status: 409 },
       LIMIT: { error: "Kuota promo telah habis.", status: 409 },
